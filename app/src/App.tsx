@@ -7,10 +7,13 @@ import * as toolbar from "./actions/toolbar";
 import React from "react";
 
 interface AppProps {
-  moduleId: number;
+  /** 2sxc context of the module this app is mounted in (undefined when running standalone on localhost:5173) */
+  sxc?: Sxc;
+  /** live, staging or local - use it e.g. for edition specific APIs: `app/auto/${edition}/api/...` */
+  edition: string;
 }
 
-export default function App({ moduleId }: AppProps) {
+export default function App({ sxc }: AppProps) {
   const [franchises, setFranchises] = useState<Franchise[]>([]);
   const [conferenceFilter, setConferenceFilter] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -27,23 +30,16 @@ export default function App({ moduleId }: AppProps) {
       )
     : franchises;
 
-    console.log('Filtered Franchises 1:', filteredFranchises);
-    console.log('Filtered Franchises 2:', filteredFranchises.map(f => f.Conference[0].Title));
-    console.log('Filtered Franchises 3:', conferenceFilter);
-
   useEffect(() => {
     const fetchData = async () => {
-      if (!moduleId) {
-        console.warn("Module ID not found.");
+      if (!sxc) {
+        console.warn("No 2sxc context - app is probably running standalone.");
         return;
       }
 
-      const sxc: Sxc = $2sxc(moduleId);
-
       try {
-        const data = await sxc.webApi.fetchJson(
-          "/app-template-react/api/2sxc/app/auto/data/Franchise"
-        );
+        // relative path: 2sxc resolves it to the current app, no hardcoded app name needed
+        const data = await sxc.webApi.fetchJson("app/auto/data/Franchise");
         setFranchises(data);
       } catch (err) {
         console.error("Failed to fetch franchise data:", err);
@@ -51,7 +47,7 @@ export default function App({ moduleId }: AppProps) {
     };
 
     fetchData();
-  }, [moduleId]);
+  }, [sxc]);
 
   return (
     <div className="container my-4" ref={containerRef}>

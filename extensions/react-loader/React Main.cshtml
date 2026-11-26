@@ -5,17 +5,16 @@
 @using ToSic.Razor.Blade;
 
 @{
-  var editions = MyModel.String("Editions", fallback: "live,staging,local");
-  var appName = MyModel.String("AppName");
-  
-  var moduleId = MyContext.Module.Id;
+  var editions = MyModel.String("Editions", fallback: "");
+  var reactAppPath = MyModel.String("ReactAppPath");
+  var localDevServerPath = MyModel.String("LocalDevServerPath", fallback: "//localhost:5173");
+  var localDevEntry = MyModel.String("LocalDevEntry", fallback: "src/main.tsx");
 
   // Enable 2sic JS APIs (this will load the latest js-api to help with getting data from 2sxc data base)
-  var page = GetService<IPageService>();
-  page.Activate("2sxc.JsCore");
+  Kit.Page.Activate("2sxc.JsCore");
 
   // Add <base> tag using RazorBlade - TODO: Check if needed
-  page.SetBase((Link.Base()));
+  Kit.Page.SetBase((Link.Base()));
 
   // Create helper to manage the editions (live, staging etc.)
   var editionsHelper = GetService<Editions>();
@@ -26,19 +25,16 @@
   // Show React either from dev (local) or from the compiled live/staging folders
   if (editionsHelper.CurrentEdition == "local")
   {
-    @Html.Partial("./React Loader.cshtml");
+    @Html.Partial("./React Local Dev.cshtml", new { LocalDevServerPath = localDevServerPath, LocalDevEntry = localDevEntry })
   }
   else
   {
-    @Html.Raw(reactHelper.ImportReactHtml(editionsHelper.CurrentEdition));
+    @Html.Raw(reactHelper.ImportReactHtml(Text.Has(editions) ? editionsHelper.CurrentEdition : "", reactAppPath))
   }
 
   // Show edition selector for host/super users only - you could also change this, to allow testers to see this
-  if (MyUser.IsContentAdmin)
+  if (MyUser.IsContentAdmin && Text.Has(editions))
   {
-    @Html.Partial("../js-editions/Editions Bar.cshtml", new { Editions = editions })
+    @Html.Partial("../js-app-editions/Editions Bar.cshtml", new { Editions = editions })
   }
 }
-
-@Kit.Page.TurnOn($"window.reactAppRegistry.register()", data: new { appName = appName } )
-@Kit.Page.TurnOn($"window.{appName}.init()", data: new { moduleId = moduleId } )

@@ -1,5 +1,8 @@
 @inherits Custom.Hybrid.RazorTyped
 
-@Html.Partial("./extensions/react/React Main.cshtml", new {
-  AppName = "demo-react" + MyContext.Module.Id,
+@Html.Partial("./extensions/react-loader/React Main.cshtml", data: new {
+  ReactAppPath = "/dist/app",
+  Editions = "live,staging,local",
+  LocalDevServerPath = "//localhost:5173",
+  LocalDevEntry = "src/main.tsx"
 })

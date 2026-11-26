@@ -8,7 +8,7 @@
   var editionHelper = GetService<Editions>();
   var currentEdition = editionHelper.CurrentEdition;
 
-  var editions = MyModel.Code("Editions").Split(',');
+  var editions = MyModel.String("Editions").Split(',');
 }
 <div class="alert alert-info">
   <span style="vertical-align: middle;">
@@ -19,7 +19,7 @@
     {
       var selected = name == currentEdition ? "selected" : "not-selected";
       var style = name == currentEdition ? "font-weight: bold; text-decoration: underline;" : "";
-      <button type="button" onclick="sxcReactApp.setEdition('@name', '@editionHelper.EditionCookieName()')" class='btn btn-default' style="@style">
+      <button type="button" onclick="sxcJsEditions.setEdition('@name', '@editionHelper.EditionCookieName()')" class='btn btn-default' style="@style">
         @name
       </button>
     }
@@ -27,7 +27,7 @@
 </div>
 
 <script>
-  window.sxcReactApp = window.sxcReactApp || {
+  window.sxcJsEditions = window.sxcJsEditions || {
     // Source: https://stackoverflow.com/questions/14573223/set-cookie-and-get-cookie-with-javascript
     setCookie: function setCookie(name, value, days) {
       var expires = "";
@@ -47,7 +47,7 @@
       else
         this.eraseCookie(cookieName);
 
-      // reload page, preserving hash & react route
+      // reload page, preserving hash & route
       location.reload();
     }
   };

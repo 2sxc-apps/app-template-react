@@ -3,11 +3,13 @@
 
 @{
   var reactHelper = GetService<React>();
-  var localDevServer = reactHelper.GetLocalDevServer();
+  var localDevServer = MyModel.String("LocalDevServerPath");
+  var localDevEntry = MyModel.String("LocalDevEntry");
 }
 
-@Html.Raw(reactHelper.GetLocalDevTag())
+@Html.Raw(reactHelper.GetLocalDevTag(localDevServer))
 
+@* React Fast Refresh preamble - normally injected by Vite into index.html, needed here because we don't use that index.html *@
 <script type="module">
   import RefreshRuntime from '@($"{localDevServer}/@react-refresh")';
   RefreshRuntime.injectIntoGlobalHook(window);
@@ -17,4 +19,4 @@
 </script>
 
 <script type="module" src="@($"{localDevServer}/@vite/client")"></script>
-<script type="module" src="@($"{localDevServer}/src/main.tsx")"></script>
+<script type="module" src="@($"{localDevServer}/{localDevEntry}")"></script>

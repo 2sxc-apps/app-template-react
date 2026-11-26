@@ -30,6 +30,6 @@ try {
 
 try {
   copySync("../*.cshtml", `${publishPath}/..`);
-  copySync("../!(react)/**/*.cshtml", `${publishPath}/..`);
+  copySync("../!(app)/**/*.cshtml", `${publishPath}/..`);
   console.log(`✅ Razor files published`);
 } catch { console.log(`⚠️ No Razor files found to publish`); }
